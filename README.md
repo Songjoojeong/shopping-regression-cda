@@ -1,4 +1,3 @@
-# shopping-regression-cda
 # Shopping Behavior Regression & CDA (Logistic)
 
 This repository organizes the analysis code from the team report:
