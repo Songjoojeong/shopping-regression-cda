@@ -60,7 +60,7 @@ def residual_diagnostics(ols_model):
 
     # Cook's distance
     plt.figure(figsize=(6, 4))
-    plt.stem(cooks_d, use_line_collection=True)
+    plt.stem(cooks_d)  # use_line_collection 인자는 matplotlib 3.8에서 제거됨
     plt.title("Cook's Distance")
     plt.xlabel("Index")
     plt.ylabel("Cook's D")
@@ -90,15 +90,24 @@ def fit_wls_two_step(df: pd.DataFrame, ols_model, formula: str):
     wls_aux = smf.ols("resid_sq ~ fitted", data=aux_df).fit()
 
     sigma_hat_sq = wls_aux.fittedvalues
+    # 선형 보조회귀의 적합값은 0 이하가 될 수 있고, 그러면 가중치가 음수/무한대가 되어 WLS가 무의미해짐
+    n_nonpos = int((sigma_hat_sq <= 0).sum())
+    if n_nonpos:
+        raise ValueError(
+            f"추정 분산 sigma_hat_sq가 0 이하인 관측치 {n_nonpos}개: 가중치 1/sigma^2를 쓸 수 없음 "
+            "(|resid| 또는 log(resid^2) 보조회귀 등 다른 분산 모형 필요)"
+        )
     weights = 1 / sigma_hat_sq
 
     wls_model = smf.wls(formula=formula, data=df, weights=weights).fit()
     return wls_model
 
 if __name__ == "__main__":
-    from 00_load_preprocess import load_data
+    import importlib  # 파일명이 숫자로 시작해 일반 import 문으로는 불러올 수 없음
+    prep = importlib.import_module("00_load_preprocess")
+    load_data = prep.load_data
 
-    df = load_data("data/shopping_behavior_updated (1).csv")
+    df = load_data(prep.csv_path_from_argv())
 
     ols_model, formula = fit_ols(df)
     print(ols_model.summary())

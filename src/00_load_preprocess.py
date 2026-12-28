@@ -7,7 +7,20 @@ Original file is located at
     https://colab.research.google.com/drive/1_CEonlFmLPlYuGvEIqldORJdUEqJA9a_
 """
 
+import sys
+from pathlib import Path
+
 import pandas as pd
+
+# 저장소 루트 기준 기본 데이터 경로 (data/*.csv는 .gitignore로 제외되어 있으므로 직접 넣어야 함)
+DEFAULT_CSV = Path(__file__).resolve().parents[1] / "data" / "shopping_behavior_updated (1).csv"
+
+
+def csv_path_from_argv(argv=None) -> Path:
+    """첫 번째 인자로 CSV 경로를 받으면 그 경로를, 없으면 DEFAULT_CSV를 반환."""
+    argv = sys.argv[1:] if argv is None else argv
+    return Path(argv[0]) if argv else DEFAULT_CSV
+
 
 def load_data(csv_path: str) -> pd.DataFrame:
     # 부록 A: 데이터 불러오기 + 컬럼명 단순화 흐름 반영
@@ -27,6 +40,6 @@ def load_data(csv_path: str) -> pd.DataFrame:
     return df
 
 if __name__ == "__main__":
-    df = load_data("data/shopping_behavior_updated (1).csv")
+    df = load_data(csv_path_from_argv())
     print(df.head())
     print(df.info())
