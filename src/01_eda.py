@@ -60,9 +60,11 @@ def hist_numeric_grid(df: pd.DataFrame):
     plt.show()
 
 if __name__ == "__main__":
-    from 00_load_preprocess import load_data
+    import importlib  # 파일명이 숫자로 시작해 일반 import 문으로는 불러올 수 없음
+    prep = importlib.import_module("00_load_preprocess")
+    load_data = prep.load_data
 
-    df = load_data("data/shopping_behavior_updated (1).csv")
+    df = load_data(prep.csv_path_from_argv())
 
     hist_numeric_grid(df)
     plot_mean_purchase_by_group(df, "Season")

@@ -41,8 +41,10 @@ def fit_high80_logit(df: pd.DataFrame):
     return df, model
 
 if __name__ == "__main__":
-    from 00_load_preprocess import load_data
-    df = load_data("data/shopping_behavior_updated (1).csv")
+    import importlib  # 파일명이 숫자로 시작해 일반 import 문으로는 불러올 수 없음
+    prep = importlib.import_module("00_load_preprocess")
+    load_data = prep.load_data
+    df = load_data(prep.csv_path_from_argv())
 
     df2, logit_model = fit_high80_logit(df)
     print(logit_model.summary())
